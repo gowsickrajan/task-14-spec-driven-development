@@ -1,0 +1,21 @@
+{
+  "name": "task-management-web-application",
+  "version": "1.0.0",
+  "description": "Spec-Driven Task Management Web Application built with HTML, CSS, JavaScript, Node.js, and Express.js",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test tests/api.test.js"
+  },
+  "keywords": [
+    "task-management",
+    "spec-driven-development",
+    "express",
+    "rest-api",
+    "nodejs"
+  ],
+  "license": "ISC",
+  "dependencies": {
+    "express": "^5.1.0"
+  }
+}

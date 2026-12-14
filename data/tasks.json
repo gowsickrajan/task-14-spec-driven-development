@@ -1,0 +1,32 @@
+[
+  {
+    "id": "d2f1a9c0-4b7e-4d91-9e3a-11a2b3c4d501",
+    "title": "Review TaskFlow software specification",
+    "description": "Verify all user stories, acceptance criteria, data model fields, and REST API endpoints.",
+    "priority": "high",
+    "status": "completed",
+    "dueDate": "2026-12-15",
+    "createdAt": "2026-12-14T05:00:00.000Z",
+    "updatedAt": "2026-12-14T05:30:00.000Z"
+  },
+  {
+    "id": "e7a3c4b2-8d1f-4a62-8b5e-22b3c4d5e602",
+    "title": "Prepare API test suite verification",
+    "description": "Run automated tests with Node.js built-in test runner and inspect status codes.",
+    "priority": "high",
+    "status": "pending",
+    "dueDate": "2026-12-16",
+    "createdAt": "2026-12-14T05:15:00.000Z",
+    "updatedAt": "2026-12-14T05:15:00.000Z"
+  },
+  {
+    "id": "f9c5e6d4-1a2b-4c3d-9e4f-33c4d5e6f703",
+    "title": "Update project README and screenshots",
+    "description": "Document setup commands, architecture overview, and mismatch audit findings.",
+    "priority": "medium",
+    "status": "pending",
+    "dueDate": "2026-12-18",
+    "createdAt": "2026-12-14T05:20:00.000Z",
+    "updatedAt": "2026-12-14T05:20:00.000Z"
+  }
+]

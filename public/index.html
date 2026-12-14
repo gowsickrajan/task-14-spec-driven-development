@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TaskFlow — Task Management Web Application</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="header-content">
+        <div class="brand">
+          <div class="brand-icon" aria-hidden="true">✓</div>
+          <div>
+            <h1>TaskFlow</h1>
+            <p class="brand-subtitle">Task Management Web Application &middot; Spec-Driven Dashboard</p>
+          </div>
+        </div>
+        <div class="header-badge" aria-label="Storage mode">
+          <span class="status-dot"></span>
+          JSON Persistent Store
+        </div>
+      </div>
+    </header>
+
+    <main class="main-container">
+      <!-- Statistics Dashboard -->
+      <section class="stats-grid" aria-label="Task statistics">
+        <article class="stat-card stat-total">
+          <span class="stat-label">Total Tasks</span>
+          <strong class="stat-value" id="stat-total">0</strong>
+        </article>
+        <article class="stat-card stat-pending">
+          <span class="stat-label">Pending Tasks</span>
+          <strong class="stat-value" id="stat-pending">0</strong>
+        </article>
+        <article class="stat-card stat-completed">
+          <span class="stat-label">Completed Tasks</span>
+          <strong class="stat-value" id="stat-completed">0</strong>
+        </article>
+        <article class="stat-card stat-high">
+          <span class="stat-label">High-Priority Tasks</span>
+          <strong class="stat-value" id="stat-high-priority">0</strong>
+        </article>
+      </section>
+
+      <!-- Workspace Grid: Add Form + Task Controls & List -->
+      <div class="workspace-grid">
+        <!-- Left Column: Add Task Form -->
+        <aside class="panel form-panel" aria-labelledby="add-task-heading">
+          <div class="panel-header">
+            <h2 id="add-task-heading">Create New Task</h2>
+            <p>Add a task with priority and optional due date.</p>
+          </div>
+
+          <form id="create-task-form" novalidate>
+            <div class="form-group">
+              <label for="task-title">Title <span class="required-mark">*</span></label>
+              <input
+                type="text"
+                id="task-title"
+                name="title"
+                maxlength="120"
+                placeholder="e.g., Finalize API documentation"
+                autocomplete="off"
+                required
+              />
+              <p class="field-error" id="create-title-error" role="alert"></p>
+            </div>
+
+            <div class="form-group">
+              <label for="task-description">Description</label>
+              <textarea
+                id="task-description"
+                name="description"
+                rows="3"
+                maxlength="1000"
+                placeholder="Add helpful context, acceptance criteria, or notes..."
+              ></textarea>
+              <p class="field-error" id="create-description-error" role="alert"></p>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="task-priority">Priority</label>
+                <select id="task-priority" name="priority">
+                  <option value="low">Low</option>
+                  <option value="medium" selected>Medium</option>
+                  <option value="high">High</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="task-due-date">Due Date</label>
+                <input type="date" id="task-due-date" name="dueDate" />
+                <p class="field-error" id="create-due-date-error" role="alert"></p>
+              </div>
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary" id="create-submit-btn">
+                + Add Task
+              </button>
+              <button type="reset" class="btn btn-ghost" id="create-reset-btn">
+                Clear
+              </button>
+            </div>
+          </form>
+        </aside>
+
+        <!-- Right Column: Search/Filters + Task List -->
+        <section class="panel list-panel" aria-labelledby="task-list-heading">
+          <div class="list-header">
+            <div>
+              <h2 id="task-list-heading">Tasks</h2>
+              <p class="list-count" id="visible-count">Showing 0 tasks</p>
+            </div>
+            <button type="button" class="btn btn-ghost btn-sm hidden" id="clear-filters-btn">
+              Reset Filters
+            </button>
+          </div>
+
+          <!-- Search & Filter Toolbar -->
+          <div class="toolbar" role="search" aria-label="Search and filter tasks">
+            <div class="search-box">
+              <label for="search-input" class="sr-only">Search tasks</label>
+              <input
+                type="search"
+                id="search-input"
+                placeholder="Search by title or description..."
+                autocomplete="off"
+              />
+            </div>
+
+            <div class="filter-group">
+              <div class="filter-item">
+                <label for="filter-priority">Priority</label>
+                <select id="filter-priority">
+                  <option value="all">All Priorities</option>
+                  <option value="high">High</option>
+                  <option value="medium">Medium</option>
+                  <option value="low">Low</option>
+                </select>
+              </div>
+
+              <div class="filter-item">
+                <label for="filter-status">Status</label>
+                <select id="filter-status">
+                  <option value="all">All Statuses</option>
+                  <option value="pending">Pending</option>
+                  <option value="completed">Completed</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- Task List Container -->
+          <div id="task-list" class="task-list" aria-live="polite"></div>
+
+          <!-- Empty State -->
+          <div id="empty-state" class="empty-state hidden">
+            <div class="empty-icon" aria-hidden="true">📋</div>
+            <h3 id="empty-state-title">No tasks yet</h3>
+            <p id="empty-state-message">Create your first task using the form on the left to get started.</p>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- Edit Task Modal -->
+  <div id="edit-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="edit-modal-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="edit-modal-title">Edit Task</h2>
+        <button type="button" class="modal-close" id="edit-modal-close" aria-label="Close edit modal">&times;</button>
+      </div>
+
+      <form id="edit-task-form" novalidate>
+        <input type="hidden" id="edit-task-id" />
+
+        <div class="form-group">
+          <label for="edit-task-title">Title <span class="required-mark">*</span></label>
+          <input type="text" id="edit-task-title" maxlength="120" required />
+          <p class="field-error" id="edit-title-error" role="alert"></p>
+        </div>
+
+        <div class="form-group">
+          <label for="edit-task-description">Description</label>
+          <textarea id="edit-task-description" rows="3" maxlength="1000"></textarea>
+          <p class="field-error" id="edit-description-error" role="alert"></p>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="edit-task-priority">Priority</label>
+            <select id="edit-task-priority">
+              <option value="low">Low</option>
+              <option value="medium">Medium</option>
+              <option value="high">High</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="edit-task-status">Status</label>
+            <select id="edit-task-status">
+              <option value="pending">Pending</option>
+              <option value="completed">Completed</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="edit-task-due-date">Due Date</label>
+          <input type="date" id="edit-task-due-date" />
+          <p class="field-error" id="edit-due-date-error" role="alert"></p>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn btn-ghost" id="edit-cancel-btn">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="edit-save-btn">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Delete Confirmation Modal -->
+  <div id="delete-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="delete-modal-title">
+    <div class="modal-card modal-card-sm">
+      <div class="modal-header">
+        <h2 id="delete-modal-title">Delete Task</h2>
+        <button type="button" class="modal-close" id="delete-modal-close" aria-label="Close delete confirmation">&times;</button>
+      </div>
+      <p class="modal-body-text">
+        Are you sure you want to delete <strong id="delete-task-name"></strong>? This action cannot be undone.
+      </p>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" id="delete-cancel-btn">Cancel</button>
+        <button type="button" class="btn btn-danger" id="delete-confirm-btn">Delete Task</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="/script.js"></script>
+</body>
+</html>
